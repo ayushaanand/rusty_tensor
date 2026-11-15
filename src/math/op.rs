@@ -7,6 +7,8 @@ pub mod view;
 
 use super::Expr;
 use crate::consts::TensorFType;
+use crate::iterator::TensorIter;
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use apply::ApplyOp;
@@ -103,5 +105,12 @@ impl<T: TensorFType> Op<T> {
 
     pub fn is_view(&self) -> bool {
         matches!(self, Op::Transpose(_) | Op::Slice(_))
+    }
+
+    pub(super) fn ident_iter(&self) -> Option<&RefCell<TensorIter>> {
+        match self {
+            Op::Ident(op) => Some(&op.it),
+            _ => None,
+        }
     }
 }

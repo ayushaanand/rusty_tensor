@@ -4,9 +4,11 @@ use std::rc::Rc;
 use crate::consts::*;
 use crate::math::Expr;
 
+// TODO: More versatile design needed, ident nodes
+// should be identified and cached, same with roots
 pub struct GradGraph<T: TensorFType> {
-    roots: Vec<Rc<Expr<T>>>,
-    topo_seq: Vec<Rc<Expr<T>>>,
+    pub(super) roots: Vec<Rc<Expr<T>>>,
+    pub(super) topo_seq: Vec<Rc<Expr<T>>>,
 }
 
 impl<T: TensorFType> GradGraph<T> {
@@ -18,7 +20,7 @@ impl<T: TensorFType> GradGraph<T> {
             seq: &mut Vec<Rc<Expr<T>>>,
             visited: &mut HashSet<*const Expr<T>>,
         ) {
-            // returns true if new entry, so NOT is done before for processing newly visited node
+            // returns true if new entry, so return if not a new ie old entry
             if !visited.insert(Rc::as_ptr(node)) {
                 return;
             }

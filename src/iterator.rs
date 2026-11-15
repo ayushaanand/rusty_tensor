@@ -260,7 +260,7 @@ struct IterBuilder {
 }
 
 impl IterBuilder {
-    fn is_err<'a>(args: impl MetaIter<'a>, skip_dims: usize) -> Result<(), TensorError> {
+    fn is_err<'a>(args: impl MetaIter<'a>, skip_dims: usize) -> TensorResult<()> {
         // 1. args.is_empty() -> return None
         let args_len = args.clone().count();
         if args_len == 0 {

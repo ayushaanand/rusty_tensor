@@ -5,6 +5,10 @@ use crate::iterator::TensorIter;
 use crate::types::SmallSlice;
 use smallvec::smallvec;
 use std::fmt::Debug;
+use std::iter::repeat_with;
+
+use rand::distr::StandardUniform;
+use rand::prelude::*;
 
 /// Type-erased metadata describing a tensor's memory layout.
 /// Holds shape, stride, offset, and element count — no data or dtype.
@@ -69,13 +73,6 @@ impl TensorMeta {
     }
 }
 
-impl TensorMeta {
-    pub fn transpose(&mut self, i: usize, j: usize) {
-        self.shape.swap(i, j);
-        self.stride.swap(i, j);
-    }
-}
-
 /// A multidimensional strided tensor, which supports all numerical types, backed by a `Box<[T]>`,
 /// so number of elems cant be changed later.
 /// Supports dtype which implements the [`TensorDType`](TensorDType) trait (eg, i32, f64, etc.)
@@ -96,6 +93,10 @@ impl<T: TensorDType> Tensor<T> {
             data: vec![def_val; new_meta.total_elems].into_boxed_slice(),
             meta: new_meta,
         }
+    }
+
+    pub fn zeroes(shape: &[DimType]) -> Self {
+        Self::new(shape, T::zero())
     }
 
     /// Returns the number of dimensions (rank) of this tensor.
@@ -140,6 +141,19 @@ impl<T: TensorDType> Tensor<T> {
     pub fn unsqueeze(&mut self, dim: usize) {
         self.meta.shape.insert(dim, 1);
         self.meta.stride.insert(dim, SIZE_ZERO);
+    }
+}
+
+impl<T: TensorFType> Tensor<T>
+where
+    StandardUniform: Distribution<T>,
+{
+    pub fn rand(shape: &[DimType]) -> Self {
+        Self::rand_with(shape, &mut rand::rng())
+    }
+
+    pub fn rand_with<R: Rng>(shape: &[DimType], rng: &mut R) -> Self {
+        Self::from_buf(shape, repeat_with(|| rng.random())).unwrap()
     }
 }
 

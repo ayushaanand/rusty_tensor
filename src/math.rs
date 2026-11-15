@@ -2,10 +2,12 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::consts::*;
+use crate::iterator::TensorIter;
 use crate::tensor::TensorMeta;
 
 pub mod graph;
 pub mod op;
+pub mod optimizer;
 use op::Op;
 
 // ------- Storage -----------------------------------------------------------------
@@ -33,7 +35,7 @@ impl<T: TensorDType> Storage<T> {
 
 // ------- Expr ----------------------------------------------------------------
 pub struct Expr<T: TensorFType> {
-    meta: TensorMeta,
+    pub meta: TensorMeta,
     storage: Rc<Storage<T>>,
     op: Op<T>,
 }
@@ -83,5 +85,9 @@ impl<T: TensorFType> Expr<T> {
             let grad = &mut **grad.borrow_mut();
             grad.fill(val);
         }
+    }
+
+    fn ident_iter(&self) -> Option<&RefCell<TensorIter>> {
+        self.op.ident_iter()
     }
 }

@@ -18,7 +18,7 @@ pub(crate) struct BinaryOp<T: TensorFType> {
 fn build_binary_op<T: TensorFType>(
     a: &Rc<Expr<T>>,
     b: &Rc<Expr<T>>,
-    op_var: fn(BinaryOp<T>) -> Op<T>,
+    op_var: impl FnOnce(BinaryOp<T>) -> Op<T>,
 ) -> TensorResult<Rc<Expr<T>>> {
     let inputs = [a, b];
     let out_shape = compute_broadcast_shape_const(inputs.map(|ex| ex.meta.shape.as_slice()), 0)?;
